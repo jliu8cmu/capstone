@@ -10,14 +10,12 @@ from swimtrack.strokes import SAMPLE_PERIOD_MS, StrokeDetector
 from swimtrack.filters import AngleFilter
 
 from swimtrack.ekf import SwimmerEKF
-from swimtrack.geometry import AnchorConfig, PoolConfig, lane_of
+from swimtrack.geometry import lane_of
 
 from swimtrack.config import Settings, load_settings
 
 
 from swimtrack.uplink import Uplink, build_message
-
-from swimtrack.geometry import lane_of
 
 from collections import deque
 import numpy as np
@@ -193,7 +191,7 @@ class Tracker:
                 pos_txt = (f"x {x:5.1f} y {y:5.1f} lane {lane if lane else '-'} "
                            f"speed {st.ekf.speed:4.2f}")
             else:
-                pos_txt = "no positon data"
+                pos_txt = "no position data"
             if time.monotonic() - st.last_seen > STALE_AFTER_S:
                 pos_txt = "STALE " + pos_txt
             last_len = st.length_strokes[-1] if st.length_strokes else "-"
@@ -224,7 +222,7 @@ def main(argv = None) -> None:
     ap = argparse.ArgumentParser(description = __doc__, formatter_class = argparse.RawDescriptionHelpFormatter)
     ap.add_argument("source", help = "'-' for input")
     ap.add_argument("--baud", type=int, default = 115200)
-    ap.add_argument("--log", help = "log raw liens")
+    ap.add_argument("--log", help = "log raw lines")
     ap.add_argument("--uplink", help="dashboard WebSocket, e.g. ws://localhost:8000/ws/pool/1/")
     ap.add_argument("--config", help = "import config settings")
     args = ap.parse_args(argv)
