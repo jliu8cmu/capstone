@@ -32,6 +32,17 @@ def build_message(tag: str, seq: int, timestamp: float, x: float, y: float, spee
         data["lap_number"] = lap
     return {"type": "telemetry_packet", "data": data}
 
+def build_wall_event(tag: str, lap_number: int, wall_x: float, touch_time: float,
+                     push_off_time: Optional[float], length_strokes: int) -> dict:
+    return {"type": "wall_event", "data": {
+        "tag_id": tag,
+        "lap_number": lap_number,
+        "wall_x_m": wall_x,
+        "touch_timestamp": round(touch_time, 3),
+        "push_off_timestamp": None if push_off_time is None else round(push_off_time, 3),
+        "length_stroke_count": length_strokes,
+    }}
+
 class Uplink:
     """Best-effort sender: reconnects in the background and drops data while offline."""
 

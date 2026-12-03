@@ -15,7 +15,7 @@ from swimtrack.geometry import lane_of
 from swimtrack.config import Settings, load_settings
 
 
-from swimtrack.uplink import Uplink, build_message
+from swimtrack.uplink import Uplink, build_message, build_wall_event
 
 from collections import deque
 import numpy as np
@@ -62,6 +62,7 @@ class Tracker:
         self.pool = self.settings.pool
         self.tags: Dict[str, TagState] = {}
         self.bad_lines = 0
+        self.outbox: list = []
 
 
     def _state(self, tag: str)->TagState:
@@ -108,6 +109,21 @@ class Tracker:
                 if ev:
                     st.detector.discard_between(ev.suppress_from_ms, ev.suppress_to_ms)
                     st.length_strokes.append(st.walls.strokes_in_length(e.t_ms for e in st.detector.events))
+                    self.outbox.append(self._wall_message(r.tag, st, ev))
+
+    def _wall_message(self, tag: str, st: TagState, ev) -> dict:
+        now = time.time()
+
+        def wall_clock(ms: float) -> float:
+            return now - (st.last_ms - ms) / 1000.0
+
+        push = None if ev.pushoff_ms is None else wall_clock(ev.pushoff_ms)
+        return build_wall_event(tag, st.walls.lengths, st.walls.ends[ev.end],
+                                wall_clock(ev.touch_ms), push, st.length_strokes[-1])
+
+    def drain_outbox(self) -> list:
+        msgs, self.outbox = self.outbox, []
+        return msgs
 
     def handle_payload(self, tag: str, hex_payload: str) -> None:
         st = self._state(tag)
@@ -242,6 +258,10 @@ def main(argv = None) -> None:
                 log.write(line if line.endswith("\n") else line + "\n")
 
             tracker.handle_line(line)
+
+            for msg in tracker.drain_outbox():
+                if uplink:
+                    uplink.send(msg)
 
             if uplink and time.monotonic() - last_send >= UPLINK_INTERVAL_S:
                 for msg in tracker.uplink_messages():
