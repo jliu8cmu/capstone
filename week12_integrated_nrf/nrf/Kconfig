@@ -1,0 +1,23 @@
+mainmenu "Integrated wearable and AoA tag"
+
+choice APP_SOURCE
+	bool "Packet source"
+	default APP_REAL_IMU
+
+config APP_SYNTHETIC
+	bool "Synthetic samples; no IMU connected"
+
+config APP_REAL_IMU
+	bool "Real SPI IMU"
+
+endchoice
+
+config APP_TAG_ID
+	int "Last byte of Eddystone instance ID"
+	default 1
+	range 0 255
+
+source "Kconfig.zephyr"
+
+
+#Implementation approach inspired by ChatGPT
