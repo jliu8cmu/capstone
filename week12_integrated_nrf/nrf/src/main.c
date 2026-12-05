@@ -15,7 +15,7 @@
 #define TICKS_PER_SEC (1000 / TICK_MS)
 static ringbuf_t rb;
 static builder_t builder;
-static const struct gpio_dt_spec led = GPIO_DT_SPEC_GET(DT_ALIAS(led0), gpios);
+static const struct gpio_dt_spec led = GPIO_DT_SPEC_GET_OR(DT_ALIAS(led0), gpios, {0});
 K_TIMER_DEFINE(tick_timer, NULL, NULL);
 
 #if defined(CONFIG_APP_REAL_IMU)
